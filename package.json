@@ -1,0 +1,38 @@
+{
+  "name": "tebing-merah",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omorisae7-hub/tebing-merah.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/omorisae7-hub/tebing-merah/issues"
+  },
+  "homepage": "https://github.com/omorisae7-hub/tebing-merah#readme",
+  "dependencies": {
+    "@remotion/cli": "^4.0.552",
+    "@remotion/fonts": "^4.0.552",
+    "d3-geo": "^3.1.2",
+    "flag-icons": "^7.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/react": "^19.3.4",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^7.1.2"
+  }
+}
