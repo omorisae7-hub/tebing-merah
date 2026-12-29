@@ -1,1 +1,66 @@
+name: Render MapLong (Tebing Merah 16:9)
+
+on:
+  push:
+    paths:
+      - 'public/story.json'
+      - 'public/voice.*'
+      - 'public/portraits/**'
+      - 'public/flags/**'
+      - 'src/**'
+  workflow_dispatch:
+
+jobs:
+  render-parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Render segment ${{ matrix.part }}
+        run: |
+          TOTAL_FRAMES=$(node -e "const s=require('./public/story.json'); console.log(Math.ceil((s.durationSec || 564) * (s.fps || 30)))")
+          CHUNK=$(( (TOTAL_FRAMES + 3) / 4 ))
+          START=$(( ${{ matrix.part }} * CHUNK ))
+          END=$(( START + CHUNK - 1 ))
+          if [ "$END" -ge "$TOTAL_FRAMES" ]; then END=$(( TOTAL_FRAMES - 1 )); fi
+          echo "Rendering frames $START to $END of $TOTAL_FRAMES"
+          npx remotion render src/index.ts MapLong out/part-${{ matrix.part }}.mp4 --frames=${START}-${END} --concurrency=2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-part-${{ matrix.part }}
+          path: out/part-${{ matrix.part }}.mp4
+
+  merge-video:
+    needs: render-parts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+
+      - name: Concatenate 4 segments with ffmpeg
+        run: |
+          for i in 0 1 2 3; do
+            echo "file 'parts/video-part-${i}/part-${i}.mp4'" >> list.txt
+          done
+          ffmpeg -f concat -safe 0 -i list.txt -c copy tebing-merah-16x9.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tebing-merah-16x9-final
+          path: tebing-merah-16x9.mp4
 
