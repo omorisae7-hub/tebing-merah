@@ -224,7 +224,7 @@ export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
       <Captions story={story} t={t} />
       {story.voice && <Audio src={staticFile(story.voice)} volume={story.voiceGain ?? 1} />}
       {story.music && <Audio src={staticFile(story.music)} volume={story.musicGain ?? 0.12} loop />}
-      Sequence key={i} from={Math.round(s.t * fps)} layout="none"><Audio src={staticFile(`sfx/${s.file}`)} volume={s.gain ?? 0.7} /></Sequence>)}
+    
     </AbsoluteFill>
   );
 };
