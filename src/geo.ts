@@ -33,16 +33,16 @@ export const useGeo = (basemap: string, landFile = "basemap/land.geojson"): Geo 
   return geo;
 };
 export type Size = { w: number; h: number };
-export type CamState = Size & { cx: number; cy: number; z: number };
+export type CamState = Size & { cx: number; cy: number; z: number; tilt: number; roll: number };
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-export const camFor = (c: Camera, size: Size): CamState => { const [x, y] = project(c.center); return { ...size, cx: x, cy: y, z: c.zoom }; };
+export const camFor = (c: Camera, size: Size): CamState => { const [x, y] = project(c.center); return { ...size, cx: x, cy: y, z: c.zoom, tilt: c.tilt ?? 0, roll: c.roll ?? 0 }; };
 export const cameraAt = (prev: Camera | undefined, cur: Camera, tIn: number, len: number, frame: number, size: Size): CamState => {
   const to = camFor(cur, size), move = cur.move ?? 1.1, drift = cur.drift ?? 0.04;
   let s: CamState = { ...to };
   if (prev && tIn < move) {
     const from = camFor(prev, size), p = easeInOut(Math.max(0, Math.min(1, tIn / move)));
     const arc = Math.min(0.55, (Math.hypot(to.cx - from.cx, to.cy - from.cy) * Math.max(from.z, to.z)) / 2600);
-    s = { ...size, cx: from.cx + (to.cx - from.cx) * p, cy: from.cy + (to.cy - from.cy) * p, z: Math.exp(Math.log(from.z) + (Math.log(to.z) - Math.log(from.z)) * p - arc * Math.sin(Math.PI * p)) };
+    s = { ...size, cx: from.cx + (to.cx - from.cx) * p, cy: from.cy + (to.cy - from.cy) * p, z: Math.exp(Math.log(from.z) + (Math.log(to.z) - Math.log(from.z)) * p - arc * Math.sin(Math.PI * p)), tilt: from.tilt + (to.tilt - from.tilt) * p, roll: from.roll + (to.roll - from.roll) * p };
   }
   s.z *= 1 + drift * Math.max(0, Math.min(1, (tIn - (prev ? move : 0)) / Math.max(0.001, len - (prev ? move : 0))));
   if (cur.shake && tIn < 0.6) { const a = cur.shake * (1 - tIn / 0.6) * 6; s.cx += (Math.sin(frame * 2.3) * a) / s.z; s.cy += (Math.cos(frame * 3.1) * a) / s.z; }

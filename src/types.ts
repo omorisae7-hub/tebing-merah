@@ -85,7 +85,7 @@ export type CharacterInBeat = {
   size?: number;
   badge?: Badge; // menimpa badge di cast
 };
-export type Camera = { center: LonLat; zoom: number; move?: number; drift?: number; shake?: number };
+export type Camera = { center: LonLat; zoom: number; move?: number; drift?: number; shake?: number; tilt?: number; roll?: number };
 export type Beat = {
   start: number;
   end: number;

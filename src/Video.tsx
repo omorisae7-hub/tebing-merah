@@ -184,7 +184,7 @@ export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
   if ((beat.mode ?? "map") === "map" && geo) cam = cameraAt(prevMapCamera(beats, idx), beat.camera ?? prevMapCamera(beats, idx) ?? { center: [110, -5] as LonLat, zoom: 5 }, tIn, len, frame, size);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0D253F", overflow: "hidden" }}>
-      <AbsoluteFill style={story.tilt ? { transform: `perspective(2600px) rotateX(${story.tilt}deg) scale(1.24)`, transformOrigin: "50% 50%" } : undefined}>
+      <AbsoluteFill style={cam && (cam.tilt || cam.roll || story.tilt) ? { transform: `perspective(2600px) rotateX(${cam.tilt || story.tilt || 0}deg) rotateZ(${cam.roll}deg) scale(${1 + (cam.tilt || story.tilt || 0) * 0.0095 + Math.abs(cam.roll) * 0.032})`, transformOrigin: "50% 50%" } : undefined}>
       {geo && cam && <MapLayer relief={story.mapStyle === "relief" && story.reliefImage && story.reliefBounds ? { src: story.reliefImage, bounds: story.reliefBounds } : undefined} parchment={story.mapStyle === "parchment"} geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} rivers={rivers} blend={story.highlightBlend} borders={story.showBorders} />}
       {beat.mode === "scene" && <SceneBg frame={Math.round(tIn * fps)} env={beat.env} bgImage={beat.bgImage} />}
       {cam && (story.seaLabels ?? []).filter((l) => cam!.z >= (l.minZoom ?? 0) && cam!.z <= (l.maxZoom ?? 1e9)).map((l, i) => {
